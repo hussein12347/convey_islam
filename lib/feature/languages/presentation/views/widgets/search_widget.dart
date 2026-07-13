@@ -51,7 +51,13 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
         filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
         child: Container(
           height: maxExtent,
-          color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.75),
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.75),
+            borderRadius: const BorderRadius.only(
+              bottomRight: Radius.circular(24),
+              bottomLeft: Radius.circular(24),
+            )
+          ),
           padding: EdgeInsets.symmetric(horizontal: overlapsContent?8:16, vertical:  overlapsContent?0:12),
           alignment: Alignment.center,
           child: BlocBuilder<LangCubit, LangState>(
