@@ -58,7 +58,8 @@ class _SearchHeaderDelegate extends SliverPersistentHeaderDelegate {
               bottomLeft: Radius.circular(24),
             )
           ),
-          padding: EdgeInsets.symmetric(horizontal: overlapsContent?8:16, vertical:  overlapsContent?0:12),
+          // padding: EdgeInsets.symmetric(horizontal: overlapsContent?8:16, vertical:  overlapsContent?0:12),
+          padding: EdgeInsets.only(right: overlapsContent?8:16,left: 16, top:  overlapsContent?0:12, bottom:  overlapsContent?0:12),
           alignment: Alignment.center,
           child: BlocBuilder<LangCubit, LangState>(
             builder: (context, state) => (state is LangError)
