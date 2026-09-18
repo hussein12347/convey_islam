@@ -13,7 +13,10 @@ import '../../manger/website_cubit.dart';
 class WebsitesListWidget extends StatelessWidget {
   final LanguageModel languageModel;
 
-  const WebsitesListWidget({super.key, required this.languageModel});
+  const WebsitesListWidget({
+    super.key,
+    required this.languageModel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,53 +24,114 @@ class WebsitesListWidget extends StatelessWidget {
       child: BlocBuilder<WebsiteCubit, WebsiteState>(
         builder: (context, state) {
           if (state is WebsiteError) {
-            return NoInternetWidget(
-              onRetry: () {
-                context.read<WebsiteCubit>().getWebsites(languageModel.id ?? '');
-              },
+            return Column(
+              children: [
+                const SectionHeader(
+                  icon: CupertinoIcons.qrcode_viewfinder,
+                  title: 'QR',
+                ),
+                NoInternetWidget(
+                  onRetry: () {
+                    context
+                        .read<WebsiteCubit>()
+                        .getWebsites(languageModel.id ?? '');
+                  },
+                ),
+              ],
             );
           }
 
-          final isLoading = state is WebsiteLoading || state is WebsiteInitial;
-          final List<WebsiteModel> websites = (state is WebsiteLoaded) ? state.websites : [];
+          final isLoading =
+              state is WebsiteLoading || state is WebsiteInitial;
+
+          final List<WebsiteModel> websites =
+          state is WebsiteLoaded ? state.websites : [];
 
           return Skeletonizer(
             enabled: isLoading,
-            child: (websites.isEmpty)?SizedBox.shrink():Column(
-              children:[
-                SectionHeader(
-
-
-                  icon:CupertinoIcons.qrcode_viewfinder,
-                  title:"QR",
+            child: Column(
+              children: [
+                const SectionHeader(
+                  icon: CupertinoIcons.qrcode_viewfinder,
+                  title: 'QR',
                 ),
-                SizedBox(
-                  height: 160,
-
-                  child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: isLoading ? 0 : websites.length,
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  itemBuilder: (context, index) {
-                    final currentWebsite = isLoading
-                        ? WebsiteModel(
-                      id: index.toString(),
-                      languageId: languageModel.id,
-                      title: 'جاري التحميل...',
-                      description: 'وصف الموقع',
-                      url: 'https://flutter.dev',
-                    )
-                        : websites[index];
-
-                    return SizedBox(
-                      width: 150,
-                      child: WebsiteWidget(
-                        websiteModel: currentWebsite,
+                if (isLoading)
+                  SizedBox(
+                    height: 160,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: 4,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10.0,
                       ),
-                    );
-                  },
-                                  ),
-                ),]
+                      itemBuilder: (context, index) {
+                        final currentWebsite = WebsiteModel(
+                          id: 'dummy_website_$index',
+                          languageId: languageModel.id,
+                          title: 'جاري التحميل...',
+                          description: 'وصف الموقع',
+                          url: 'https://flutter.dev',
+                        );
+
+                        return SizedBox(
+                          width: 150,
+                          child: WebsiteWidget(
+                            websiteModel: currentWebsite,
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                else if (websites.isEmpty)
+                  SizedBox(
+                    height: 120,
+                    child: Center(
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const Icon(
+                            CupertinoIcons.qrcode,
+                            size: 64,
+                          ),
+                          Transform.rotate(
+                            angle: -0.65,
+                            child: Container(
+                              width: 78,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .error
+                                    .withOpacity(0.75),
+                                borderRadius:
+                                BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 160,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: websites.length,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10.0,
+                      ),
+                      itemBuilder: (context, index) {
+                        return SizedBox(
+                          width: 150,
+                          child: WebsiteWidget(
+                            websiteModel: websites[index],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
             ),
           );
         },

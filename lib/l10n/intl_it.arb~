@@ -1,0 +1,23 @@
+{
+  "select_your_language": "Seleziona la tua lingua",
+  "booksToReadInApp": "Libri da leggere nell'app",
+  "read_booklet": "Leggi il libro",
+  "unknown_title": "Titolo sconosciuto",
+  "unknown_description": "Nessuna descrizione disponibile per questo opuscolo al momento.",
+  "tryAgain": "Riprova",
+  "nointernetConnection": "Nessuna connessione internet",
+  "other_dawah_audios": "Altri audio di Dawah",
+  "gallery": "Galleria",
+  "unknown_website": "Sito web sconosciuto",
+  "share": "Condividi",
+  "open_website": "Apri il sito web",
+  "loading": "Caricamento...",
+  "website_description": "Descrizione del sito web",
+  "no_description": "Nessuna descrizione disponibile",
+  "videos": "Video",
+  "whatsapp_contact": "Contattaci su WhatsApp",
+  "open_whatsapp_error": "Impossibile aprire WhatsApp. Assicurati che l'app sia installata sul tuo dispositivo.",
+  "language": "Lingua",
+  "selectLanguage": "Seleziona la lingua",
+  "searchForLanguage": "Cerca la lingua..."
+}

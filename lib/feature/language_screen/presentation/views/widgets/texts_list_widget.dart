@@ -13,7 +13,10 @@ import 'text_widget.dart';
 class TextsListWidget extends StatelessWidget {
   final LanguageModel languageModel;
 
-  const TextsListWidget({super.key, required this.languageModel});
+  const TextsListWidget({
+    super.key,
+    required this.languageModel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,19 +24,28 @@ class TextsListWidget extends StatelessWidget {
       child: BlocBuilder<TextsCubit, TextsState>(
         builder: (context, state) {
           if (state is TextsError) {
-            return NoInternetWidget(
-              onRetry: () {
-                context.read<TextsCubit>().getTexts(languageModel.id ?? '');
-              },
+            return Column(
+              children: [
+                SectionHeader(
+                  icon: CupertinoIcons.text_bubble_fill,
+                  title: S.of(context).texts,
+                ),
+                NoInternetWidget(
+                  onRetry: () {
+                    context
+                        .read<TextsCubit>()
+                        .getTexts(languageModel.id ?? '');
+                  },
+                ),
+              ],
             );
           }
 
-          final isLoading = state is TextsLoading || state is TextsInitial;
-          final List<TextModel> texts = (state is TextsLoaded) ? state.texts : [];
-          final itemCount = isLoading ? 3 : texts.length;
+          final isLoading =
+              state is TextsLoading || state is TextsInitial;
 
-          // إذا اكتمل التحميل وكانت القائمة فارغة، لا تعرض شيئاً
-          if (!isLoading && texts.isEmpty) return const SizedBox();
+          final List<TextModel> texts =
+          state is TextsLoaded ? state.texts : [];
 
           return Skeletonizer(
             enabled: isLoading,
@@ -43,34 +55,83 @@ class TextsListWidget extends StatelessWidget {
                   icon: CupertinoIcons.text_bubble_fill,
                   title: S.of(context).texts,
                 ),
-                SizedBox(
-                  height: 200,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: itemCount,
-                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    itemBuilder: (context, index) {
+                if (isLoading)
+                  SizedBox(
+                    height: 200,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: 3,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10.0,
+                      ),
+                      itemBuilder: (context, index) {
+                        final currentText = TextModel(
+                          id: 'dummy_text_id_$index',
+                          languageId: languageModel.id,
+                          title: 'title',
+                          body: 'body',
+                        );
 
-                      // 👈 التصحيح هنا: استخدام index مباشرة بدون طرح 1
-                      final currentText = isLoading
-                          ? TextModel(
-                        id: 'dummy_text_id_$index',
-                        languageId: languageModel.id,
-                        title: 'S.of(context).dummyTitle', // 👈 إزالة علامات التنصيص لتفعيل الترجمة
-                        body: 'S.of(context).dummyBody',   // 👈 إزالة علامات التنصيص
-                      )
-                          : texts[index]; // 👈 التصحيح هنا
-
-                      return SizedBox(
-                        width: 150,
-                        child: TextWidget(
-                          textModel: currentText,
-                          languageId: languageModel.id ?? '',
-                        ),
-                      );
-                    },
+                        return SizedBox(
+                          width: 150,
+                          child: TextWidget(
+                            textModel: currentText,
+                            languageId: languageModel.id ?? '',
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                else if (texts.isEmpty)
+                  SizedBox(
+                    height: 120,
+                    child: Center(
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const Icon(
+                            CupertinoIcons.text_bubble,
+                            size: 64,
+                          ),
+                          Transform.rotate(
+                            angle: -0.65,
+                            child: Container(
+                              width: 78,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .error
+                                    .withOpacity(0.75),
+                                borderRadius:
+                                BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 200,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: texts.length,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10.0,
+                      ),
+                      itemBuilder: (context, index) {
+                        return SizedBox(
+                          width: 150,
+                          child: TextWidget(
+                            textModel: texts[index],
+                            languageId: languageModel.id ?? '',
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
               ],
             ),
           );

@@ -1,0 +1,68 @@
+import 'package:bloc/bloc.dart';
+import 'package:meta/meta.dart';
+import '../../data/models/text_model.dart';
+import '../../data/repos/texts_repo.dart';
+
+part 'texts_state.dart';
+
+class TextsCubit extends Cubit<TextsState> {
+  final TextsRepo textsRepo;
+  TextsCubit({required this.textsRepo}) : super(TextsInitial());
+
+  Future<void> getTexts(String languageId) async {
+    emit(TextsLoading());
+    final result = await textsRepo.getTexts(languageId);
+    result.fold(
+          (failure) => emit(TextsError(message: failure.errMessage)),
+          (texts) => emit(TextsLoaded(texts: texts)),
+    );
+  }
+
+  Future<void> addText({
+    required String languageId,
+    required String title,
+    required String body,
+  }) async {
+    emit(TextsActionLoading());
+    final result = await textsRepo.addText(languageId: languageId, title: title, body: body);
+    result.fold(
+          (failure) => emit(TextsActionError(message: failure.errMessage)),
+          (_) async {
+        emit(TextsActionSuccess(message: 'Successfully added text'));
+        await getTexts(languageId);
+      },
+    );
+  }
+
+  Future<void> editText({
+    required String languageId,
+    required String id,
+    required String title,
+    required String body,
+  }) async {
+    emit(TextsActionLoading());
+    final result = await textsRepo.editText(id: id, title: title, body: body);
+    result.fold(
+          (failure) => emit(TextsActionError(message: failure.errMessage)),
+          (_) async {
+        emit(TextsActionSuccess(message: 'Successfully updated text'));
+        await getTexts(languageId);
+      },
+    );
+  }
+
+  Future<void> deleteText({
+    required String languageId,
+    required String id,
+  }) async {
+    emit(TextsActionLoading());
+    final result = await textsRepo.deleteText(id: id);
+    result.fold(
+          (failure) => emit(TextsActionError(message: failure.errMessage)),
+          (_) async {
+        emit(TextsActionSuccess(message: 'Successfully deleted text'));
+        await getTexts(languageId);
+      },
+    );
+  }
+}

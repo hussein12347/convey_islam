@@ -1,0 +1,89 @@
+/// title : "Arabic"
+/// title_ar : "العربية"
+/// main_audio : "https://dn721807.ca.archive.org/0/items/mohamed-hassan-mp3/231.mp3"
+/// whatsapp_number : "+201153743537"
+/// created_at : "2026-06-30 19:18:45.891768+00"
+/// main_audio_title : "ما هو الاسلام"
+/// main_audio_description : "تعريف مختصر و جميل عن الاسلام بطريقة سهله"
+/// id : "993a6f68-c9b7-4502-a7eb-79d135554fe9"
+
+class LanguageModel {
+  LanguageModel({
+      String? title,
+      String? imgUrl,
+      String? titleAr,
+      String? mainAudio, 
+      String? createdAt,
+      String? mainAudioTitle, 
+      String? mainAudioDescription, 
+      String? id,}){
+    _title = title;
+    _imgUrl = imgUrl;
+    _titleAr = titleAr;
+    _mainAudio = mainAudio;
+    _createdAt = createdAt;
+    _mainAudioTitle = mainAudioTitle;
+    _mainAudioDescription = mainAudioDescription;
+    _id = id;
+}
+
+  LanguageModel.fromJson(dynamic json) {
+    _title = json['title'];
+    _imgUrl= json['img_url'];
+    _titleAr = json['title_ar'];
+    _mainAudio = json['main_audio'];
+    _createdAt = json['created_at'];
+    _mainAudioTitle = json['main_audio_title'];
+    _mainAudioDescription = json['main_audio_description'];
+    _id = json['id'];
+  }
+  String? _title;
+  String? _imgUrl;
+  String? _titleAr;
+  String? _mainAudio;
+  String? _createdAt;
+  String? _mainAudioTitle;
+  String? _mainAudioDescription;
+  String? _id;
+LanguageModel copyWith({
+  String? title,
+  String? imgUrl,
+  String? titleAr,
+  String? mainAudio,
+  String? createdAt,
+  String? mainAudioTitle,
+  String? mainAudioDescription,
+  String? id,
+}) => LanguageModel(
+  title: title ?? _title,
+  imgUrl: imgUrl ?? _imgUrl,
+  titleAr: titleAr ?? _titleAr,
+  mainAudio: mainAudio ?? _mainAudio,
+  createdAt: createdAt ?? _createdAt,
+  mainAudioTitle: mainAudioTitle ?? _mainAudioTitle,
+  mainAudioDescription: mainAudioDescription ?? _mainAudioDescription,
+  id: id ?? _id,
+);
+  String? get title => _title;
+  String? get imgUrl => _imgUrl;
+  String? get titleAr => _titleAr;
+  String? get mainAudio => _mainAudio;
+  String? get createdAt => _createdAt;
+  String? get mainAudioTitle => _mainAudioTitle;
+  String? get mainAudioDescription => _mainAudioDescription;
+  String? get id => _id;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['title'] = _title;
+    map['img_url'] = _imgUrl;
+    map['title_ar'] = _titleAr;
+    map['main_audio'] = _mainAudio;
+    map['created_at'] = _createdAt;
+    map['main_audio_title'] = _mainAudioTitle;
+    map['main_audio_description'] = _mainAudioDescription;
+    map['id'] = _id;
+    return map;
+  }
+
+}

@@ -1,0 +1,77 @@
+import 'dart:developer';
+
+import 'package:dartz/dartz.dart';
+import '../../../../core/errors/failures.dart';
+import '../../../../core/utils/api_services.dart';
+import '../models/text_model.dart';
+import 'texts_repo.dart';
+
+class TextsRepoImpl implements TextsRepo {
+  final ApiServices _api = ApiServices();
+
+  @override
+  Future<Either<Failure, List<TextModel>>> getTexts(String languageId) async {
+    try {
+      final result = await _api.getData(path: 'texts?language_id=eq.$languageId&order=created_at.asc');
+      final List<dynamic> data = result.data;
+      final texts = data.map((e) => TextModel.fromJson(e)).toList();
+      return Right(texts);
+    } on Exception catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> addText({
+    required String languageId,
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _api.postData(
+        path: 'texts',
+        data: {
+          'language_id': languageId,
+          'title': title,
+          'body': body,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      log('Error adding text: $e');
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> editText({
+    required String id,
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _api.patchData(
+        path: 'texts?id=eq.$id',
+        data: {
+          'title': title,
+          'body': body,
+        },
+      );
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteText({
+    required String id,
+  }) async {
+    try {
+      await _api.deleteData(path: 'texts?id=eq.$id');
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+}
